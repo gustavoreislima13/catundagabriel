@@ -1,0 +1,7 @@
+{
+  "name": "CATUNDAGABRIEL - Atelier de Perfumaria",
+  "description": "Consultoria exclusiva e curadoria de perfumes de nicho por Gabriel Catunda. Experiência de luxo com inteligência artificial.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
