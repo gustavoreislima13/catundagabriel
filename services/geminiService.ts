@@ -1,11 +1,15 @@
 
-import { GoogleGenAI, Type, GenerateContentResponse } from "@google/genai";
+import { GoogleGenAI, Type } from "@google/genai";
 import { QuizState } from "../types";
 
 export class GeminiService {
   private static getClient() {
     // A chave da API é obtida exclusivamente de process.env.API_KEY conforme as diretrizes de segurança.
-    return new GoogleGenAI({ apiKey: process.env.API_KEY });
+    const apiKey = process.env.API_KEY;
+    if (!apiKey) {
+      throw new Error("API_KEY is not defined in environment variables");
+    }
+    return new GoogleGenAI({ apiKey });
   }
 
   static async getRecommendation(state: QuizState) {
@@ -41,7 +45,11 @@ export class GeminiService {
       }
     });
 
-    return JSON.parse(response.text);
+    const text = response.text;
+    if (!text) {
+      throw new Error("No response text received from Gemini");
+    }
+    return JSON.parse(text);
   }
 
   static async getPerfumeNews() {
@@ -60,7 +68,7 @@ export class GeminiService {
     })) || [];
 
     return {
-      text: response.text,
+      text: response.text || '',
       sources
     };
   }
@@ -91,7 +99,7 @@ export class GeminiService {
         ]
       }
     });
-    return response.text;
+    return response.text || '';
   }
 
   static async generateVisualScent(prompt: string, size: "1K" | "2K" | "4K" = "1K") {
@@ -109,9 +117,12 @@ export class GeminiService {
       }
     });
 
-    for (const part of response.candidates[0].content.parts) {
-      if (part.inlineData) {
-        return `data:image/png;base64,${part.inlineData.data}`;
+    const candidate = response.candidates?.[0];
+    if (candidate?.content?.parts) {
+      for (const part of candidate.content.parts) {
+        if (part.inlineData) {
+          return `data:image/png;base64,${part.inlineData.data}`;
+        }
       }
     }
     return null;
